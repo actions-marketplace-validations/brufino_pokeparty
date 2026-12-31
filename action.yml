@@ -1,0 +1,77 @@
+name: "PokéParty"
+description: "Turn your GitHub contributions into an animated 6-Pokémon party SVG — collect Gen 1–2 Pokémon, evolve them, and field your best 6."
+author: "Brandon Rufino"
+
+branding:
+  icon: "award"
+  color: "green"
+
+inputs:
+  username:
+    description: "GitHub username to fetch 12-month contributions for (defaults to repository owner)."
+    required: false
+    default: ""
+  output:
+    description: "Output SVG path relative to the caller repository."
+    required: false
+    default: "assets/party.svg"
+  starter:
+    description: "Optional common starter partner (e.g., umbreon, charmander, gastly)."
+    required: false
+    default: ""
+  party:
+    description: "Optional comma-separated favorite Pokémon from your collection to prioritize in your Best 6."
+    required: false
+    default: ""
+  generations:
+    description: "Comma-separated Pokédex generations to collect from (currently supports 1,2)."
+    required: false
+    default: "1,2"
+  animated:
+    description: "Use animated Gen V pixel GIF sprites ('true') or lightweight static PNGs ('false')."
+    required: false
+    default: "true"
+  config:
+    description: "Optional path to a lightweight pokeparty.yml config file."
+    required: false
+    default: ""
+  token:
+    description: "GitHub token for GraphQL API queries (defaults to github.token)."
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Generate PokéParty SVG
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        PYTHONPATH: ${{ github.action_path }}/src
+        PP_USERNAME: ${{ inputs.username || github.repository_owner }}
+        PP_OUTPUT: ${{ inputs.output }}
+        PP_STARTER: ${{ inputs.starter }}
+        PP_PARTY: ${{ inputs.party }}
+        PP_GENERATIONS: ${{ inputs.generations }}
+        PP_ANIMATED: ${{ inputs.animated }}
+        PP_CONFIG: ${{ inputs.config }}
+      run: |
+        args=(--username "$PP_USERNAME" --output "$PP_OUTPUT" --generations "$PP_GENERATIONS")
+        if [ -n "$PP_STARTER" ]; then
+          args+=(--starter "$PP_STARTER")
+        fi
+        if [ -n "$PP_PARTY" ]; then
+          args+=(--party "$PP_PARTY")
+        fi
+        if [ "$PP_ANIMATED" = "false" ]; then
+          args+=(--static)
+        fi
+        if [ -n "$PP_CONFIG" ]; then
+          args+=(--config "$PP_CONFIG")
+        fi
+        python3 -m pokeparty "${args[@]}"

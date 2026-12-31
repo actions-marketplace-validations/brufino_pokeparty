@@ -1,2 +1,113 @@
 # pokeparty
-Turn your GitHub contributions into an animated 6-Pokémon party — commit more to unlock rarer Pokémon and trigger evolutions.
+
+Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen 1–2 Pokémon as you commit, evolve them, and field your best 6.
+
+<p align="center">
+  <img src="assets/demo.svg" alt="PokéParty example output" width="100%" />
+</p>
+
+## How It Works
+
+**pokeparty** splits progression into two clean stages, driven deterministically by your GitHub username and rolling 12-month contribution count (zero config file required):
+
+1. **Collect & Evolve (PC Box)**
+   - Every contribution milestone unlocks a new Gen 1–2 evolution line in your deterministic encounter sequence — adding commits only grows your collection and never reshuffles previous catches.
+   - Crossing evolution thresholds evolves Pokémon you've already caught in place (e.g., `Eevee → Umbreon`, `Charmander → Charmeleon → Charizard`, `Larvitar → Pupitar → Tyranitar`).
+   - Higher contribution volumes open rarer encounter pools:
+
+   | Tier | Unlock Pool | Examples |
+   |---|---|---|
+   | **Common** | `1+` commits | Starters, Eevee, Pikachu, Gastly, Abra, Houndour, Magikarp |
+   | **Uncommon** | `250+` commits | Scyther, Heracross, Skarmory, Lapras, Aerodactyl, Snorlax |
+   | **Pseudo-Legendary** | `600+` commits | Dratini → Dragonite (`1,450`), Larvitar → Tyranitar (`1,450`) |
+   | **Legendary** | `1,400+` commits | Articuno, Zapdos, Moltres, Raikou, Entei, Suicune |
+   | **Mythic** | `2,200+` commits | Mewtwo, Lugia, Ho-Oh, Mew, Celebi |
+
+2. **Choose Your Best 6 (Active Party)**
+   - **Zero-config default:** Automatically selects your strongest, type-diverse 6 Pokémon from your unlocked collection based on rarity tier and canonical Base Stat Total (BST).
+   - **Optional curation:** Browse your full PC Box in the GitHub Actions run summary (`$GITHUB_STEP_SUMMARY`) and optionally pin your favorite unlocked Pokémon via the `party` input. You can only field Pokémon you've actually earned.
+
+## Quick Start (GitHub Profile README)
+
+1. Add `.github/workflows/pokeparty.yml` to your GitHub profile repository (`<username>/<username>`):
+
+```yaml
+name: Update PokéParty
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: brufino/pokeparty@main
+        with:
+          output: assets/party.svg
+          # Optional: pick your common starter partner
+          # starter: umbreon
+          # Optional: hand-pick favorites from your unlocked collection
+          # party: umbreon, charizard, gengar
+
+      - name: Commit updated SVG
+        run: |
+          if git diff --quiet assets/party.svg; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/party.svg
+          git commit -m "chore: update PokéParty"
+          git push
+```
+
+2. Embed the generated SVG in your profile `README.md`:
+
+```html
+<p align="center">
+  <img src="assets/party.svg" alt="My PokéParty" width="100%" />
+</p>
+```
+
+The SVG automatically adapts to **GitHub Light & Dark modes** via `@media (prefers-color-scheme: dark)` and embeds sprites directly as self-contained data URIs so it never depends on external runtime servers.
+
+## Action Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `username` | Repository owner | GitHub username to fetch 12-month contributions for |
+| `output` | `assets/party.svg` | Output SVG file path |
+| `starter` | *(seeded)* | Optional Gen 1–2 common starter partner (e.g. `umbreon`, `charmander`, `gastly`) |
+| `party` | *(auto Best 6)* | Optional comma-separated list of unlocked Pokémon to prioritize in your 6 |
+| `generations` | `1,2` | Pokédex generations (`1`, `2`, or `1,2`) |
+| `animated` | `true` | `true` for animated Gen V pixel GIFs, `false` for lightweight static PNGs |
+| `config` | *(none)* | Optional path to a lightweight `pokeparty.yml` file |
+
+## Local CLI Usage
+
+No external Python dependencies required (Python 3.9+ stdlib only):
+
+```bash
+PYTHONPATH=src python3 -m pokeparty \
+  --username brufino \
+  --starter umbreon \
+  --output assets/party.svg \
+  --print-collection
+```
+
+Run tests:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+## Credits & Disclaimer
+
+- Animated and static pixel sprites are sourced from [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (classic Gen V Black/White pixel sprite lineage, as also referenced by [pokencyclopedia.info](https://www.pokencyclopedia.info) and PokéRogue).
+- Inspired by [jasonlong/isometric-contributions](https://github.com/jasonlong/isometric-contributions) and [gitpokecol/github-pokemon-collection](https://github.com/gitpokecol/github-pokemon-collection).
+- All Pokémon names, characters, and sprites are the intellectual property of **Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company**. This project is an unofficial, non-commercial fan project released under the [MIT License](LICENSE).
