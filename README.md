@@ -91,7 +91,7 @@ The SVG automatically adapts to **GitHub Light & Dark modes** via `@media (prefe
 
 ## Local CLI Usage
 
-No external Python dependencies required (Python 3.9+ stdlib only):
+No external Python dependencies required (Python 3.11+ stdlib only):
 
 ```bash
 PYTHONPATH=src python3 -m pokeparty \

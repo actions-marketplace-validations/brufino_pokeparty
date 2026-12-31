@@ -16,7 +16,7 @@ Good topics for an issue:
 
 ## Local Development
 
-`pokeparty` uses **Python 3.9+ standard library only** (zero external runtime dependencies).
+`pokeparty` uses **Python 3.11+ standard library only** (zero external runtime dependencies).
 
 1. Fork the repository and clone it locally:
    ```bash
