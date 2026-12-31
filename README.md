@@ -3,8 +3,12 @@
 Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen 1–2 Pokémon as you commit, evolve them, and field your best 6.
 
 <p align="center">
-  <img src="assets/demo.svg" alt="PokéParty example output" width="100%" />
+  <a href="PC_BOX.md">
+    <img src="assets/demo.svg" alt="PokéParty example output — click to view full PC Box" width="100%" />
+  </a>
 </p>
+
+<p align="center"><sub>Click the party card above to browse the full visual <a href="PC_BOX.md">PC Box</a>.</sub></p>
 
 ## How It Works
 
@@ -26,7 +30,7 @@ Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen
 
 2. **Choose Your Best 6 (Active Party)**
    - **Zero-config default:** Automatically selects your strongest, type-diverse 6 Pokémon from your unlocked collection based on rarity tier and canonical Base Stat Total (BST).
-   - **Optional curation:** Browse your full PC Box in the GitHub Actions run summary (`$GITHUB_STEP_SUMMARY`) and optionally pin your favorite unlocked Pokémon via the `party` input. You can only field Pokémon you've actually earned.
+   - **One-click PC Box browsing:** The Action automatically generates a visual sprite gallery in `PC_BOX.md` right alongside `assets/party.svg`. Wrap your SVG in `<a href="PC_BOX.md">` so anyone clicking your party card can immediately browse every Pokémon you've collected — and optionally pin favorites via the `party` input. You can only field Pokémon you've actually earned.
 
 ## Quick Start (GitHub Profile README)
 
@@ -52,26 +56,29 @@ jobs:
       - uses: brufino/pokeparty@main
         with:
           output: assets/party.svg
+          collection-output: PC_BOX.md
           # Optional: pick your common starter partner
           # starter: umbreon
           # Optional: hand-pick favorites from your unlocked collection
           # party: umbreon, charizard, gengar
 
-      - name: Commit updated SVG
+      - name: Commit updated SVG and PC Box
         run: |
-          if git diff --quiet assets/party.svg; then exit 0; fi
+          if git diff --quiet assets/party.svg PC_BOX.md; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/party.svg
+          git add assets/party.svg PC_BOX.md
           git commit -m "chore: update PokéParty"
           git push
 ```
 
-2. Embed the generated SVG in your profile `README.md`:
+2. Embed the generated SVG in your profile `README.md`, linked directly to `PC_BOX.md`:
 
 ```html
 <p align="center">
-  <img src="assets/party.svg" alt="My PokéParty" width="100%" />
+  <a href="PC_BOX.md">
+    <img src="assets/party.svg" alt="My PokéParty — click to view full PC Box" width="100%" />
+  </a>
 </p>
 ```
 
@@ -83,6 +90,7 @@ The SVG automatically adapts to **GitHub Light & Dark modes** via `@media (prefe
 |---|---|---|
 | `username` | Repository owner | GitHub username to fetch 12-month contributions for |
 | `output` | `assets/party.svg` | Output SVG file path |
+| `collection-output` | `PC_BOX.md` | Visual sprite-illustrated PC Box Markdown page (`""` to disable) |
 | `starter` | *(seeded)* | Optional Gen 1–2 common starter partner (e.g. `umbreon`, `charmander`, `gastly`) |
 | `party` | *(auto Best 6)* | Optional comma-separated list of unlocked Pokémon to prioritize in your 6 |
 | `generations` | `1,2` | Pokédex generations (`1`, `2`, or `1,2`) |

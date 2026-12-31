@@ -15,6 +15,10 @@ inputs:
     description: "Output SVG path relative to the caller repository."
     required: false
     default: "assets/party.svg"
+  collection-output:
+    description: "Output path for the visual PC Box Markdown page (set empty string '' to disable)."
+    required: false
+    default: "PC_BOX.md"
   starter:
     description: "Optional common starter partner (e.g., umbreon, charmander, gastly)."
     required: false
@@ -55,6 +59,7 @@ runs:
         PYTHONPATH: ${{ github.action_path }}/src
         PP_USERNAME: ${{ inputs.username || github.repository_owner }}
         PP_OUTPUT: ${{ inputs.output }}
+        PP_COLLECTION_OUTPUT: ${{ inputs.collection-output }}
         PP_STARTER: ${{ inputs.starter }}
         PP_PARTY: ${{ inputs.party }}
         PP_GENERATIONS: ${{ inputs.generations }}
@@ -62,6 +67,9 @@ runs:
         PP_CONFIG: ${{ inputs.config }}
       run: |
         args=(--username "$PP_USERNAME" --output "$PP_OUTPUT" --generations "$PP_GENERATIONS")
+        if [ -n "$PP_COLLECTION_OUTPUT" ]; then
+          args+=(--collection-out "$PP_COLLECTION_OUTPUT")
+        fi
         if [ -n "$PP_STARTER" ]; then
           args+=(--starter "$PP_STARTER")
         fi

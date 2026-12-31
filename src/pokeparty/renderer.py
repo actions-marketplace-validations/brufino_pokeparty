@@ -179,7 +179,7 @@ def render_party_svg(
     collected_n = len(plan.collection)
     party_n = len(plan.party)
     party_mode = "Custom 6" if plan.custom_party_applied else "Best 6"
-    header_sub = f"{party_mode} · {collected_n} collected"
+    header_sub = f"{party_mode} · {collected_n} collected ↗"
 
     return f"""<svg fill="none" viewBox="0 0 {width} {height}" width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <title>{escape(plan.username)}'s PokéParty — {party_n} Active Pokémon ({collected_n} Collected)</title>

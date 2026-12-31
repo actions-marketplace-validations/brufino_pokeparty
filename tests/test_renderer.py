@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from pokeparty.engine import build_party_plan
 from pokeparty.renderer import render_party_svg
 from pokeparty.sprites import SpriteAsset
+from pokeparty.summary import render_collection_markdown
 
 
 class TestRenderer(unittest.TestCase):
@@ -34,6 +35,13 @@ class TestRenderer(unittest.TestCase):
         svg = render_party_svg(plan, {})
         ET.fromstring(svg)
         self.assertIn("Unlocks at", svg)
+
+    def test_renders_visual_pc_box_markdown(self) -> None:
+        plan = build_party_plan("brufino", 1328, starter="umbreon")
+        md = render_collection_markdown(plan)
+        self.assertIn("Full PC Box (54 Collected)", md)
+        self.assertIn("Umbreon", md)
+        self.assertIn("sprites/pokemon/197.png", md)
 
 
 if __name__ == "__main__":

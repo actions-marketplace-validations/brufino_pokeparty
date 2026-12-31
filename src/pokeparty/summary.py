@@ -6,6 +6,7 @@ from typing import Dict, List
 
 from .engine import CATCH_INTERVAL, PartyPlan
 from .pokedex import BRANCHED_FAMILIES, LINEAR_LINES, Rarity, all_species
+from .sprites import STATIC_SPRITE_URL
 
 
 def render_pokedex_markdown() -> str:
@@ -106,6 +107,118 @@ def render_pokedex_markdown() -> str:
         )
 
     return "\n".join(lines) + "\n"
+
+
+def render_collection_markdown(plan: PartyPlan) -> str:
+    """Generate a visual, sprite-illustrated PC Box page (e.g. PC_BOX.md) for easy browsing on GitHub."""
+    party_ids = {m.line.line_id for m in plan.party}
+    total_families = len(BRANCHED_FAMILIES) + len(LINEAR_LINES)
+
+    lines: List[str] = [
+        f"# @{plan.username}'s PokéParty PC Box",
+        "",
+        f"> **{len(plan.collection)} / {total_families}** Gen 1–2 families collected · "
+        f"**{plan.total_contributions:,}** contributions (12m) · "
+        f"**{len(plan.party)} / 6** Active Party",
+        "",
+    ]
+
+    if plan.next_milestone:
+        lines.append(
+            f"**Next milestone:** {plan.next_milestone.label} (`{plan.next_milestone.remaining:,}` commits to go)"
+        )
+        lines.append("")
+
+    if plan.notes:
+        lines.append("### Notes")
+        for note in plan.notes:
+            lines.append(f"- {note}")
+        lines.append("")
+
+    # --- Visual Active Party (6-across sprite strip) ---
+    lines.extend(["## Active Party (Best 6)", ""])
+    if plan.party:
+        cols = len(plan.party)
+        header_cells = [
+            f"Slot {i}{' ★' if m.is_starter else ''}" for i, m in enumerate(plan.party, start=1)
+        ]
+        lines.append("| " + " | ".join(header_cells) + " |")
+        lines.append("|" + "|".join([":---:"] * cols) + "|")
+
+        sprite_cells = []
+        for mon in plan.party:
+            sp = mon.species
+            img_url = STATIC_SPRITE_URL.format(dex_id=sp.dex_id)
+            evo_note = f"<br/><sub>→ {mon.next_evolution.name} @ {mon.next_evolution.min_commits:,}</sub>" if mon.next_evolution else ""
+            sprite_cells.append(
+                f'<img src="{img_url}" width="64" alt="{sp.name}" /><br/>'
+                f"**{sp.name}**<br/>"
+                f"<sub>`#{sp.dex_id:03d}` · {' / '.join(sp.types)}</sub>"
+                f"{evo_note}"
+            )
+        lines.append("| " + " | ".join(sprite_cells) + " |")
+        lines.append("")
+    else:
+        lines.append("_No Pokémon caught yet — make your first commit to unlock your starter!_")
+        lines.append("")
+
+    # --- Full PC Box Visual Grid (6 Pokémon per row, sorted by Power Score) ---
+    lines.extend([f"## Full PC Box ({len(plan.collection)} Collected)", ""])
+    ordered = sorted(plan.collection, key=lambda m: (-m.power_score, m.caught_at))
+
+    if ordered:
+        cols = 6
+        lines.append("| " + " | ".join([""] * cols) + " |")
+        lines.append("|" + "|".join([":---:"] * cols) + "|")
+        for start in range(0, len(ordered), cols):
+            chunk = ordered[start : start + cols]
+            row_cells: List[str] = []
+            for mon in chunk:
+                sp = mon.species
+                img_url = STATIC_SPRITE_URL.format(dex_id=sp.dex_id)
+                in_party = " ★" if mon.line.line_id in party_ids else ""
+                row_cells.append(
+                    f'<img src="{img_url}" width="56" alt="{sp.name}" /><br/>'
+                    f"**{sp.name}**{in_party}<br/>"
+                    f"<sub>`#{sp.dex_id:03d}` · {sp.rarity.short_label}</sub><br/>"
+                    f"<sub>Caught @ {mon.caught_at:,}</sub>"
+                )
+            while len(row_cells) < cols:
+                row_cells.append("")
+            lines.append("| " + " | ".join(row_cells) + " |")
+        lines.append("")
+        lines.append("<sub>`★` indicates a Pokémon currently in your Active Party.</sub>")
+        lines.append("")
+
+    # --- Detailed Table (collapsible for clean scanning) ---
+    lines.extend(
+        [
+            "<details>",
+            f"<summary>Detailed stats table ({len(ordered)} Pokémon)</summary>",
+            "",
+            "| # | Pokémon | Types | Rarity | BST | Power | Caught At | Next Evolution | Status |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for mon in ordered:
+        sp = mon.species
+        status = "**In Party**" if mon.line.line_id in party_ids else "PC Box"
+        evo = f"{mon.next_evolution.name} (`{mon.next_evolution.min_commits:,}`)" if mon.next_evolution else "Max"
+        lines.append(
+            f"| `#{sp.dex_id:03d}` | **{sp.name}** | {' / '.join(sp.types)} | {sp.rarity.label} | "
+            f"`{sp.bst}` | `{mon.power_score}` | `{mon.caught_at:,}` | {evo} | {status} |"
+        )
+    lines.extend(["", "</details>", ""])
+
+    lines.extend(
+        [
+            "---",
+            "<sub>Generated automatically by [pokeparty](https://github.com/brufino/pokeparty). "
+            "Sprites from PokeAPI/sprites; Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company.</sub>",
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def render_summary_markdown(plan: PartyPlan) -> str:
