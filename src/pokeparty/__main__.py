@@ -12,7 +12,7 @@ from .engine import build_party_plan
 from .github import fetch_contributions
 from .renderer import render_party_svg
 from .sprites import SpriteAsset, fetch_sprite
-from .summary import render_summary_markdown
+from .summary import render_pokedex_markdown, render_summary_markdown
 
 
 def _parse_csv(raw: Optional[str]) -> List[str]:
@@ -69,8 +69,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--config", help="Optional lightweight YAML config file (e.g. pokeparty.yml)")
     parser.add_argument("--summary-out", help="Write Markdown PC Box & Party summary to this path")
     parser.add_argument("--print-collection", action="store_true", help="Print full PC Box summary to stdout")
+    parser.add_argument(
+        "--export-pokedex",
+        help="Export the complete Pokédex reference Markdown (e.g. POKEDEX.md) and exit",
+    )
 
     args = parser.parse_args(argv)
+
+    if args.export_pokedex:
+        out = Path(args.export_pokedex)
+        out.write_text(render_pokedex_markdown(), encoding="utf-8")
+        print(f"[pokeparty] Exported Pokédex reference -> {out}")
+        return 0
 
     cfg: Dict[str, str] = {}
     if args.config:

@@ -11,7 +11,8 @@ Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen
 **pokeparty** splits progression into two clean stages, driven deterministically by your GitHub username and rolling 12-month contribution count (zero config file required):
 
 1. **Collect & Evolve (PC Box)**
-   - Every contribution milestone unlocks a new Gen 1–2 evolution line in your deterministic encounter sequence — adding commits only grows your collection and never reshuffles previous catches.
+   - Covers **all 251 Gen 1 & Gen 2 Pokémon** (`#001` Bulbasaur through `#251` Celebi) across 129 evolution families, including all 5 branched families (`Eevee`, `Oddish`, `Poliwag`, `Slowpoke`, `Tyrogue`). See the full [POKEDEX.md](POKEDEX.md) for every species, BST, and evolution threshold.
+   - Every contribution milestone unlocks a new evolution line in your deterministic encounter sequence — adding commits only grows your collection and never reshuffles previous catches.
    - Crossing evolution thresholds evolves Pokémon you've already caught in place (e.g., `Eevee → Umbreon`, `Charmander → Charmeleon → Charizard`, `Larvitar → Pupitar → Tyranitar`).
    - Higher contribution volumes open rarer encounter pools:
 
@@ -105,6 +106,10 @@ Run tests:
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and **open a GitHub Issue before submitting a Pull Request** so we can align on the approach first.
 
 ## Credits & Disclaimer
 

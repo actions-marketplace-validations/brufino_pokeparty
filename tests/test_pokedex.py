@@ -1,14 +1,35 @@
-"""Tests for the Gen 1–2 Pokédex catalog integrity."""
+"""Tests for the complete Gen 1–2 Pokédex catalog (#001–#251) integrity."""
 
+from pathlib import Path
 import unittest
 
-from pokeparty.pokedex import EEVEELUTIONS, Rarity, catalog_for_eevee, find_line_by_query
+from pokeparty.pokedex import (
+    BRANCHED_FAMILIES,
+    EEVEELUTIONS,
+    Rarity,
+    all_species,
+    build_catalog,
+    catalog_for_eevee,
+    find_line_by_query,
+)
+from pokeparty.summary import render_pokedex_markdown
 
 
 class TestPokedex(unittest.TestCase):
-    def test_all_dex_ids_within_gen1_gen2(self) -> None:
-        lines = catalog_for_eevee("umbreon", generations=(1, 2))
-        self.assertGreaterEqual(len(lines), 40)
+    def test_complete_gen1_and_gen2_coverage(self) -> None:
+        species = all_species()
+        dex_ids = [s.dex_id for s in species]
+        self.assertEqual(len(species), 251)
+        self.assertEqual(dex_ids, list(range(1, 252)))
+
+        gen1 = [s for s in species if s.gen == 1]
+        gen2 = [s for s in species if s.gen == 2]
+        self.assertEqual(len(gen1), 151)
+        self.assertEqual(len(gen2), 100)
+
+    def test_all_lines_valid_and_unique(self) -> None:
+        lines = build_catalog(generations=(1, 2))
+        self.assertGreaterEqual(len(lines), 110)
         seen_line_ids = set()
         for line in lines:
             self.assertNotIn(line.line_id, seen_line_ids)
@@ -29,6 +50,15 @@ class TestPokedex(unittest.TestCase):
             for stage in line.stages:
                 self.assertEqual(stage.gen, 1)
 
+    def test_all_branched_families_resolve_each_branch(self) -> None:
+        for fam in BRANCHED_FAMILIES:
+            for branch_key in fam.branches:
+                lines = build_catalog(branch_choices={fam.line_id: branch_key}, generations=(1, 2))
+                matched = find_line_by_query(lines, branch_key)
+                self.assertIsNotNone(matched, f"Failed to resolve branch '{branch_key}'")
+                assert matched is not None
+                self.assertEqual(matched.stages[-1].slug, branch_key)
+
     def test_eeveelutions_resolve(self) -> None:
         for branch in EEVEELUTIONS:
             lines = catalog_for_eevee(branch)
@@ -48,6 +78,11 @@ class TestPokedex(unittest.TestCase):
         ]
         ranks = [r.rank for r in ordered]
         self.assertEqual(ranks, sorted(ranks))
+
+    def test_pokedex_md_matches_catalog(self) -> None:
+        pokedex_md = Path(__file__).resolve().parents[1] / "POKEDEX.md"
+        if pokedex_md.exists():
+            self.assertEqual(pokedex_md.read_text(encoding="utf-8"), render_pokedex_markdown())
 
 
 if __name__ == "__main__":

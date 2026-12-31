@@ -2,9 +2,110 @@
 
 from __future__ import annotations
 
-from typing import List
+from typing import Dict, List
 
-from .engine import PartyPlan
+from .engine import ENCOUNTER_MILESTONES, PartyPlan
+from .pokedex import BRANCHED_FAMILIES, LINEAR_LINES, Rarity, all_species
+
+
+def render_pokedex_markdown() -> str:
+    """Generate a complete, human-readable POKEDEX.md reference directly from catalog code."""
+    species_list = all_species()
+    gen1_count = sum(1 for s in species_list if s.gen == 1)
+    gen2_count = sum(1 for s in species_list if s.gen == 2)
+    total_lines = len(BRANCHED_FAMILIES) + len(LINEAR_LINES)
+
+    # Map each species dex_id -> encounter pool tier so the full index shows unlock requirements
+    species_pool: Dict[int, Rarity] = {}
+    for fam in BRANCHED_FAMILIES:
+        for sp in fam.prefix_stages:
+            species_pool[sp.dex_id] = fam.unlock_tier
+        for sp in fam.branches.values():
+            species_pool[sp.dex_id] = fam.unlock_tier
+    for line in LINEAR_LINES:
+        for sp in line.stages:
+            species_pool[sp.dex_id] = line.unlock_tier
+
+    lines: List[str] = [
+        "# PokéParty Pokédex (Gen 1 & Gen 2)",
+        "",
+        "<!-- Auto-generated from src/pokeparty/pokedex.py via `python3 -m pokeparty --export-pokedex POKEDEX.md` -->",
+        "",
+        f"Complete reference of all **{len(species_list)} Pokémon** across **{total_lines} evolution families** "
+        f"(**Gen 1:** {gen1_count} · **Gen 2:** {gen2_count} · **{len(BRANCHED_FAMILIES)} branched families**).",
+        "",
+        "## Rarity Tiers & Encounter Thresholds",
+        "",
+        "Encounters unlock at contribution milestones (`"
+        + "`, `".join(f"{m:,}" for m in ENCOUNTER_MILESTONES[:12])
+        + "`, ...). Higher 12-month contribution volumes open rarer encounter pools, and your first encounter past each tier threshold guarantees a catch from that tier:",
+        "",
+        "| Tier | Pool Unlocks At | Party Power Bonus |",
+        "|---|---|---|",
+    ]
+    for tier in (Rarity.COMMON, Rarity.UNCOMMON, Rarity.PSEUDO, Rarity.LEGENDARY, Rarity.MYTHIC):
+        lines.append(f"| **{tier.label}** | `{tier.encounter_min_commits:,}+` commits | `+{tier.tier_bonus}` |")
+
+    lines.extend(
+        [
+            "",
+            "## Branched Evolution Families",
+            "",
+            "Branched families resolve deterministically from your GitHub username, or follow your explicit `starter` / `party` preference:",
+            "",
+            "| Family | Pool Tier | Base Path | Branches (Evolution Threshold) |",
+            "|---|---|---|---|",
+        ]
+    )
+    for fam in BRANCHED_FAMILIES:
+        base_str = " → ".join(
+            f"{s.name} (`{s.min_commits:,}`)" if s.min_commits else s.name for s in fam.prefix_stages
+        )
+        branch_str = " / ".join(
+            f"**{sp.name}** (`{sp.min_commits:,}`)" for sp in fam.branches.values()
+        )
+        lines.append(f"| `{fam.line_id}` | {fam.unlock_tier.label} | {base_str} | {branch_str} |")
+
+    lines.extend(["", "## Evolution Families by Encounter Pool", ""])
+    for tier in (Rarity.MYTHIC, Rarity.LEGENDARY, Rarity.PSEUDO, Rarity.UNCOMMON, Rarity.COMMON):
+        tier_lines = [l for l in LINEAR_LINES if l.unlock_tier == tier]
+        tier_branched = [f for f in BRANCHED_FAMILIES if f.unlock_tier == tier]
+        lines.append(
+            f"### {tier.label} Pool (`{tier.encounter_min_commits:,}+` commits · "
+            f"{len(tier_lines) + len(tier_branched)} families)"
+        )
+        lines.append("")
+        lines.append("| Family | Evolution Chain | Final BST |")
+        lines.append("|---|---|---|")
+        for fam in tier_branched:
+            prefix = " → ".join(s.name for s in fam.prefix_stages)
+            branches = " / ".join(f"{s.name} (`{s.min_commits:,}`)" for s in fam.branches.values())
+            max_bst = max(s.bst for s in fam.branches.values())
+            lines.append(f"| `{fam.line_id}` | {prefix} → {branches} | `{max_bst}` |")
+        for line in tier_lines:
+            chain = " → ".join(
+                f"{s.name} (`{s.min_commits:,}`)" if s.min_commits else s.name for s in line.stages
+            )
+            lines.append(f"| `{line.line_id}` | {chain} | `{line.stages[-1].bst}` |")
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Full National Pokédex Index (#001–#251)",
+            "",
+            "| # | Pokémon | Gen | Types | BST | Rarity | Encounter Pool | Evo Threshold |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for sp in species_list:
+        pool = species_pool[sp.dex_id]
+        evo_str = f"`{sp.min_commits:,}`" if sp.min_commits else "Base"
+        lines.append(
+            f"| `#{sp.dex_id:03d}` | **{sp.name}** | {sp.gen} | {' / '.join(sp.types)} | "
+            f"`{sp.bst}` | {sp.rarity.label} | {pool.label} (`{pool.encounter_min_commits:,}+`) | {evo_str} |"
+        )
+
+    return "\n".join(lines) + "\n"
 
 
 def render_summary_markdown(plan: PartyPlan) -> str:

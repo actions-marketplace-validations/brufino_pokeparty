@@ -8,11 +8,11 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .pokedex import (
-    EEVEELUTIONS,
+    BRANCHED_FAMILIES,
     EvolutionLine,
     Rarity,
     Species,
-    catalog_for_eevee,
+    build_catalog,
     find_line_by_query,
     normalize_slug,
 )
@@ -95,15 +95,23 @@ def _seeded_rng(username: str) -> random.Random:
     return random.Random(seed)
 
 
-def _resolve_eevee_branch(rng: random.Random, starter: Optional[str], preferred_party: Sequence[str]) -> str:
-    """Pick the user's Eevee evolution branch from explicit preference or deterministic seed."""
-    candidates = ([starter] if starter else []) + list(preferred_party)
-    for raw in candidates:
-        slug = normalize_slug(raw)
-        if slug in EEVEELUTIONS:
-            return slug
-    branches = sorted(EEVEELUTIONS.keys())
-    return rng.choice(branches)
+def _resolve_branch_choices(
+    rng: random.Random,
+    starter: Optional[str],
+    preferred_party: Sequence[str],
+    generations: Sequence[int],
+) -> Dict[str, str]:
+    """Resolve all branched Gen 1–2 evolution families deterministically or via user preference."""
+    gen_set = set(generations)
+    candidates = [normalize_slug(raw) for raw in (([starter] if starter else []) + list(preferred_party)) if raw]
+    choices: Dict[str, str] = {}
+    for fam in BRANCHED_FAMILIES:
+        valid_branches = [k for k, sp in sorted(fam.branches.items()) if sp.gen in gen_set]
+        if not valid_branches:
+            continue
+        picked = next((c for c in candidates if c in valid_branches), None)
+        choices[fam.line_id] = picked if picked is not None else rng.choice(valid_branches)
+    return choices
 
 
 def _tier_pool_weights(commits: int) -> Dict[Rarity, float]:
@@ -135,8 +143,8 @@ def build_party_plan(
     """
     commits = max(0, int(total_contributions))
     rng = _seeded_rng(username)
-    eevee_branch = _resolve_eevee_branch(rng, starter, preferred_party)
-    catalog = catalog_for_eevee(eevee_branch=eevee_branch, generations=generations)
+    branch_choices = _resolve_branch_choices(rng, starter, preferred_party, generations)
+    catalog = build_catalog(branch_choices=branch_choices, generations=generations)
 
     # Pre-shuffle each rarity bucket deterministically so adding commits ONLY appends new catches
     # and never reshuffles previously collected Pokémon.
