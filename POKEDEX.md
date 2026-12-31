@@ -4,17 +4,17 @@
 
 Complete reference of all **251 Pokémon** across **129 evolution families** (**Gen 1:** 151 · **Gen 2:** 100 · **5 branched families**).
 
-## Rarity Tiers & Encounter Thresholds
+## Rarity Tiers & Catch Cadence
 
-Encounters unlock at contribution milestones (`1`, `50`, `110`, `180`, `260`, `350`, `460`, `580`, `720`, `880`, `1,060`, `1,260`, ...). Higher 12-month contribution volumes open rarer encounter pools, and your first encounter past each tier threshold guarantees a catch from that tier:
+You start with **1 partner** at your first commit (`1+`), then catch **1 new Pokémon every `25` contributions** (with no cap until you've collected all 129 Gen 1–2 families). Higher 12-month contribution totals open rarer pools, and your first catch past each tier threshold guarantees a Pokémon from that tier:
 
 | Tier | Pool Unlocks At | Party Power Bonus |
 |---|---|---|
 | **Common** | `0+` commits | `+0` |
 | **Uncommon** | `250+` commits | `+45` |
 | **Pseudo-Legendary** | `600+` commits | `+190` |
-| **Legendary** | `1,400+` commits | `+270` |
-| **Mythic** | `2,200+` commits | `+360` |
+| **Legendary** | `1,600+` commits | `+270` |
+| **Mythic** | `2,500+` commits | `+360` |
 
 ## Branched Evolution Families
 
@@ -30,7 +30,7 @@ Branched families resolve deterministically from your GitHub username, or follow
 
 ## Evolution Families by Encounter Pool
 
-### Mythic Pool (`2,200+` commits · 5 families)
+### Mythic Pool (`2,500+` commits · 5 families)
 
 | Family | Evolution Chain | Final BST |
 |---|---|---|
@@ -40,7 +40,7 @@ Branched families resolve deterministically from your GitHub username, or follow
 | `ho-oh` | Ho-Oh | `680` |
 | `celebi` | Celebi | `600` |
 
-### Legendary Pool (`1,400+` commits · 6 families)
+### Legendary Pool (`1,600+` commits · 6 families)
 
 | Family | Evolution Chain | Final BST |
 |---|---|---|
@@ -331,14 +331,14 @@ Branched families resolve deterministically from your GitHub username, or follow
 | `#141` | **Kabutops** | 1 | Rock / Water | `495` | Rare | Uncommon (`250+`) | `560` |
 | `#142` | **Aerodactyl** | 1 | Rock / Flying | `515` | Rare | Uncommon (`250+`) | Base |
 | `#143` | **Snorlax** | 1 | Normal | `540` | Rare | Uncommon (`250+`) | Base |
-| `#144` | **Articuno** | 1 | Ice / Flying | `580` | Legendary | Legendary (`1,400+`) | Base |
-| `#145` | **Zapdos** | 1 | Electric / Flying | `580` | Legendary | Legendary (`1,400+`) | Base |
-| `#146` | **Moltres** | 1 | Fire / Flying | `580` | Legendary | Legendary (`1,400+`) | Base |
+| `#144` | **Articuno** | 1 | Ice / Flying | `580` | Legendary | Legendary (`1,600+`) | Base |
+| `#145` | **Zapdos** | 1 | Electric / Flying | `580` | Legendary | Legendary (`1,600+`) | Base |
+| `#146` | **Moltres** | 1 | Fire / Flying | `580` | Legendary | Legendary (`1,600+`) | Base |
 | `#147` | **Dratini** | 1 | Dragon | `300` | Uncommon | Pseudo-Legendary (`600+`) | Base |
 | `#148` | **Dragonair** | 1 | Dragon | `420` | Rare | Pseudo-Legendary (`600+`) | `950` |
 | `#149` | **Dragonite** | 1 | Dragon / Flying | `600` | Pseudo-Legendary | Pseudo-Legendary (`600+`) | `1,450` |
-| `#150` | **Mewtwo** | 1 | Psychic | `680` | Mythic | Mythic (`2,200+`) | Base |
-| `#151` | **Mew** | 1 | Psychic | `600` | Mythic | Mythic (`2,200+`) | Base |
+| `#150` | **Mewtwo** | 1 | Psychic | `680` | Mythic | Mythic (`2,500+`) | Base |
+| `#151` | **Mew** | 1 | Psychic | `600` | Mythic | Mythic (`2,500+`) | Base |
 | `#152` | **Chikorita** | 2 | Grass | `318` | Common | Common (`0+`) | Base |
 | `#153` | **Bayleef** | 2 | Grass | `405` | Uncommon | Common (`0+`) | `260` |
 | `#154` | **Meganium** | 2 | Grass | `525` | Rare | Common (`0+`) | `650` |
@@ -430,12 +430,12 @@ Branched families resolve deterministically from your GitHub username, or follow
 | `#240` | **Magby** | 2 | Fire | `365` | Uncommon | Uncommon (`250+`) | Base |
 | `#241` | **Miltank** | 2 | Normal | `490` | Rare | Uncommon (`250+`) | Base |
 | `#242` | **Blissey** | 2 | Normal | `540` | Rare | Uncommon (`250+`) | `820` |
-| `#243` | **Raikou** | 2 | Electric | `580` | Legendary | Legendary (`1,400+`) | Base |
-| `#244` | **Entei** | 2 | Fire | `580` | Legendary | Legendary (`1,400+`) | Base |
-| `#245` | **Suicune** | 2 | Water | `580` | Legendary | Legendary (`1,400+`) | Base |
+| `#243` | **Raikou** | 2 | Electric | `580` | Legendary | Legendary (`1,600+`) | Base |
+| `#244` | **Entei** | 2 | Fire | `580` | Legendary | Legendary (`1,600+`) | Base |
+| `#245` | **Suicune** | 2 | Water | `580` | Legendary | Legendary (`1,600+`) | Base |
 | `#246` | **Larvitar** | 2 | Rock / Ground | `300` | Uncommon | Pseudo-Legendary (`600+`) | Base |
 | `#247` | **Pupitar** | 2 | Rock / Ground | `410` | Rare | Pseudo-Legendary (`600+`) | `950` |
 | `#248` | **Tyranitar** | 2 | Rock / Dark | `600` | Pseudo-Legendary | Pseudo-Legendary (`600+`) | `1,450` |
-| `#249` | **Lugia** | 2 | Psychic / Flying | `680` | Mythic | Mythic (`2,200+`) | Base |
-| `#250` | **Ho-Oh** | 2 | Fire / Flying | `680` | Mythic | Mythic (`2,200+`) | Base |
-| `#251` | **Celebi** | 2 | Psychic / Grass | `600` | Mythic | Mythic (`2,200+`) | Base |
+| `#249` | **Lugia** | 2 | Psychic / Flying | `680` | Mythic | Mythic (`2,500+`) | Base |
+| `#250` | **Ho-Oh** | 2 | Fire / Flying | `680` | Mythic | Mythic (`2,500+`) | Base |
+| `#251` | **Celebi** | 2 | Psychic / Grass | `600` | Mythic | Mythic (`2,500+`) | Base |

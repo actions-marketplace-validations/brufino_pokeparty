@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict, List
 
-from .engine import ENCOUNTER_MILESTONES, PartyPlan
+from .engine import CATCH_INTERVAL, PartyPlan
 from .pokedex import BRANCHED_FAMILIES, LINEAR_LINES, Rarity, all_species
 
 
@@ -34,11 +34,11 @@ def render_pokedex_markdown() -> str:
         f"Complete reference of all **{len(species_list)} Pokémon** across **{total_lines} evolution families** "
         f"(**Gen 1:** {gen1_count} · **Gen 2:** {gen2_count} · **{len(BRANCHED_FAMILIES)} branched families**).",
         "",
-        "## Rarity Tiers & Encounter Thresholds",
+        "## Rarity Tiers & Catch Cadence",
         "",
-        "Encounters unlock at contribution milestones (`"
-        + "`, `".join(f"{m:,}" for m in ENCOUNTER_MILESTONES[:12])
-        + "`, ...). Higher 12-month contribution volumes open rarer encounter pools, and your first encounter past each tier threshold guarantees a catch from that tier:",
+        f"You start with **1 partner** at your first commit (`1+`), then catch **1 new Pokémon every `{CATCH_INTERVAL}` contributions** "
+        f"(with no cap until you've collected all {total_lines} Gen 1–2 families). "
+        "Higher 12-month contribution totals open rarer pools, and your first catch past each tier threshold guarantees a Pokémon from that tier:",
         "",
         "| Tier | Pool Unlocks At | Party Power Bonus |",
         "|---|---|---|",

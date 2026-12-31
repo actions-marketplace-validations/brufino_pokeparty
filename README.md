@@ -12,7 +12,7 @@ Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen
 
 1. **Collect & Evolve (PC Box)**
    - Covers **all 251 Gen 1 & Gen 2 Pokémon** (`#001` Bulbasaur through `#251` Celebi) across 129 evolution families, including all 5 branched families (`Eevee`, `Oddish`, `Poliwag`, `Slowpoke`, `Tyrogue`). See the full [POKEDEX.md](POKEDEX.md) for every species, BST, and evolution threshold.
-   - Every contribution milestone unlocks a new evolution line in your deterministic encounter sequence — adding commits only grows your collection and never reshuffles previous catches.
+   - Start with **1 partner** at your first commit, then catch **1 new Pokémon every 25 contributions** (no cap until all 129 families are caught). Catches are deterministic per username — adding commits only grows your collection and never reshuffles previous catches.
    - Crossing evolution thresholds evolves Pokémon you've already caught in place (e.g., `Eevee → Umbreon`, `Charmander → Charmeleon → Charizard`, `Larvitar → Pupitar → Tyranitar`).
    - Higher contribution volumes open rarer encounter pools:
 
@@ -21,8 +21,8 @@ Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen
    | **Common** | `1+` commits | Starters, Eevee, Pikachu, Gastly, Abra, Houndour, Magikarp |
    | **Uncommon** | `250+` commits | Scyther, Heracross, Skarmory, Lapras, Aerodactyl, Snorlax |
    | **Pseudo-Legendary** | `600+` commits | Dratini → Dragonite (`1,450`), Larvitar → Tyranitar (`1,450`) |
-   | **Legendary** | `1,400+` commits | Articuno, Zapdos, Moltres, Raikou, Entei, Suicune |
-   | **Mythic** | `2,200+` commits | Mewtwo, Lugia, Ho-Oh, Mew, Celebi |
+   | **Legendary** | `1,600+` commits | Articuno, Zapdos, Moltres, Raikou, Entei, Suicune |
+   | **Mythic** | `2,500+` commits | Mewtwo, Lugia, Ho-Oh, Mew, Celebi |
 
 2. **Choose Your Best 6 (Active Party)**
    - **Zero-config default:** Automatically selects your strongest, type-diverse 6 Pokémon from your unlocked collection based on rarity tier and canonical Base Stat Total (BST).

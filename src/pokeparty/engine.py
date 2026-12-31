@@ -17,39 +17,42 @@ from .pokedex import (
     normalize_slug,
 )
 
-# Contribution thresholds at which a trainer catches a new evolution line.
-# Early encounters unlock briskly so a full 6-Pokémon party forms by 350 commits;
-# higher milestones unlock rarer pools (Uncommon 250+, Pseudo 600+, Legendary 1400+, Mythic 2200+).
-ENCOUNTER_MILESTONES: Tuple[int, ...] = (
-    1,
-    50,
-    110,
-    180,
-    260,
-    350,
-    460,
-    580,
-    720,
-    880,
-    1060,
-    1260,
-    1480,
-    1740,
-    2040,
-    2380,
-    2760,
-    3200,
-    3700,
-    4250,
-)
+# Catch cadence: 1 starter at your first commit, then +1 new Pokémon every 25 contributions
+# with no cap until all evolution families in the selected generations are collected.
+CATCH_INTERVAL: int = 25
 
-# First encounter at or above each threshold guarantees a catch from that newly unlocked rarity tier.
+# Backwards-compatible alias for the first 6 party-slot unlock thresholds.
+PARTY_UNLOCK_THRESHOLDS: Tuple[int, ...] = (1, 25, 50, 75, 100, 125)
+
+# First catch at or above each threshold guarantees a Pokémon from that newly unlocked rarity tier.
 GUARANTEED_TIER_THRESHOLDS: Tuple[Tuple[int, Rarity], ...] = (
     (250, Rarity.UNCOMMON),
     (600, Rarity.PSEUDO),
-    (1400, Rarity.LEGENDARY),
-    (2200, Rarity.MYTHIC),
+    (1600, Rarity.LEGENDARY),
+    (2500, Rarity.MYTHIC),
 )
+
+
+def catch_threshold_for_slot(index: int) -> int:
+    """Return the contribution count required for the Nth catch (0-indexed)."""
+    return 1 if index == 0 else index * CATCH_INTERVAL
+
+
+def catch_milestones_for_commits(commits: int, max_families: int) -> List[int]:
+    """Return all catch commit thresholds unlocked at `commits`, capped only by catalog size."""
+    if commits < 1 or max_families <= 0:
+        return []
+    count = min(max_families, 1 + (commits // CATCH_INTERVAL))
+    return [catch_threshold_for_slot(i) for i in range(count)]
+
+
+def next_catch_threshold(commits: int, caught_count: int, max_families: int) -> Optional[int]:
+    """Return the next contribution count that triggers a new catch, or None if catalog is complete."""
+    if caught_count >= max_families:
+        return None
+    if commits < 1:
+        return 1
+    return ((commits // CATCH_INTERVAL) + 1) * CATCH_INTERVAL
 
 
 @dataclass(frozen=True)
@@ -180,16 +183,14 @@ def build_party_plan(
             starter_line = found
 
     guaranteed_triggered: set[Rarity] = set()
+    milestones = catch_milestones_for_commits(commits, len(catalog))
 
-    for idx, milestone in enumerate(ENCOUNTER_MILESTONES):
-        if commits < milestone:
-            break
-
+    for idx, milestone in enumerate(milestones):
         chosen: Optional[EvolutionLine] = None
         if idx == 0 and starter_line is not None:
             chosen = starter_line
         else:
-            # Guarantee first encounter of a newly unlocked higher rarity tier
+            # Guarantee first catch of a newly unlocked higher rarity tier
             for req_commits, g_tier in GUARANTEED_TIER_THRESHOLDS:
                 if milestone >= req_commits and g_tier not in guaranteed_triggered:
                     cand = pop_from_tier(g_tier)
@@ -280,22 +281,22 @@ def build_party_plan(
             key=lambda m: (0 if m.is_starter else 1, -m.species.rarity.rank, -m.species.bst, m.caught_at)
         )
 
-    # --- Compute next upcoming milestone (closest encounter OR evolution) ---
+    # --- Compute next upcoming milestone (closest catch OR evolution) ---
     upcoming: List[NextMilestone] = []
 
-    next_enc = next((m for m in ENCOUNTER_MILESTONES if m > commits), None)
-    if next_enc is not None:
-        tier_hint = "New encounter"
+    next_catch = next_catch_threshold(commits, len(collected), len(catalog))
+    if next_catch is not None:
+        tier_hint = "New catch"
         for req_commits, g_tier in GUARANTEED_TIER_THRESHOLDS:
-            if next_enc >= req_commits and g_tier not in guaranteed_triggered:
-                tier_hint = f"{g_tier.label} encounter"
+            if next_catch >= req_commits and g_tier not in guaranteed_triggered:
+                tier_hint = f"{g_tier.label} catch"
                 break
         upcoming.append(
             NextMilestone(
-                kind="encounter",
-                target_commits=next_enc,
+                kind="catch",
+                target_commits=next_catch,
                 prev_commits=commits,
-                label=f"{tier_hint} at {next_enc:,}",
+                label=f"{tier_hint} at {next_catch:,}",
             )
         )
 

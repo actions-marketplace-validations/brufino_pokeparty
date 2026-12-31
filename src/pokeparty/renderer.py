@@ -5,7 +5,7 @@ from __future__ import annotations
 from html import escape
 from typing import Dict, List, Optional, Tuple
 
-from .engine import ENCOUNTER_MILESTONES, CollectedPokemon, PartyPlan
+from .engine import CATCH_INTERVAL, PARTY_UNLOCK_THRESHOLDS, CollectedPokemon, PartyPlan
 from .pokedex import Rarity
 from .sprites import SpriteAsset
 
@@ -123,7 +123,7 @@ def render_party_svg(
     card_y = 32.0
 
     # Compute empty-slot unlock hints if trainer has < 6 Pokémon
-    locked_thresholds = [m for m in ENCOUNTER_MILESTONES if m > plan.total_contributions]
+    locked_thresholds = [m for m in PARTY_UNLOCK_THRESHOLDS if m > plan.total_contributions]
 
     cards: List[str] = []
     empty_idx = 0
@@ -159,11 +159,13 @@ def render_party_svg(
                 )
             )
 
-    # Progress bar toward next milestone (encounter or evolution)
+    # Progress bar toward next milestone (catch or evolution)
     if plan.next_milestone is not None:
         ms = plan.next_milestone
-        prev_marks = [m for m in ENCOUNTER_MILESTONES if m <= plan.total_contributions]
-        floor_c = prev_marks[-1] if prev_marks else 0
+        if ms.kind == "catch":
+            floor_c = 0 if ms.target_commits == 1 else max(0, ms.target_commits - CATCH_INTERVAL)
+        else:
+            floor_c = (plan.total_contributions // CATCH_INTERVAL) * CATCH_INTERVAL
         span = max(1, ms.target_commits - floor_c)
         pct = max(0.05, min(0.98, (plan.total_contributions - floor_c) / span))
         progress_w = round(width * pct, 1)

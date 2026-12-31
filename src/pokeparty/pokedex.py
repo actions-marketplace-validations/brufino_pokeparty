@@ -68,8 +68,8 @@ class Rarity(str, Enum):
             Rarity.UNCOMMON: 250,
             Rarity.RARE: 250,
             Rarity.PSEUDO: 600,
-            Rarity.LEGENDARY: 1400,
-            Rarity.MYTHIC: 2200,
+            Rarity.LEGENDARY: 1600,
+            Rarity.MYTHIC: 2500,
         }[self]
 
 
