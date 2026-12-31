@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pokeparty"
-version = "0.1.0"
+version = "1.0.0"
 description = "Turn your GitHub contributions into an animated 6-Pokémon party — collect Gen 1–2 Pokémon as you commit, evolve them, and field your best 6."
 readme = "README.md"
 license = { text = "MIT" }

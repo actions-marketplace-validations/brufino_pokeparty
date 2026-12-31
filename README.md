@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: brufino/pokeparty@main
+      - uses: brufino/pokeparty@v1
         with:
           output: assets/party.svg
           collection-output: PC_BOX.md
